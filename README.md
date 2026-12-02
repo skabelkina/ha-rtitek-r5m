@@ -16,7 +16,7 @@
 
 Home Assistant integration for **Rti-Tek R5M** electric floor-heating thermostats over Modbus RTU (`9600` baud, `8N1`).
 
-Requires Home Assistant 2026.10+.
+Requires Home Assistant 2026.11+.
 
 > [!NOTE]
 > This is an unofficial community integration and is not affiliated with or endorsed by Rti-Tek.

@@ -10,7 +10,7 @@ from unittest.mock import patch
 from homeassistant.const import CONF_HOST, CONF_PORT, CONF_TYPE
 from modbus_connection.mock import MockModbusUnit
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.rtitek_r5m.const import (
     CONF_UNIT_ID,
@@ -57,14 +57,6 @@ DEFAULT_HOLDING: dict[int, int] = {
 def seed_r5m_unit(unit: MockModbusUnit) -> MockModbusUnit:
     unit.holding.update(DEFAULT_HOLDING)
     return unit
-
-
-@pytest.fixture(autouse=True)
-def auto_enable_custom_integrations(
-    enable_custom_integrations: None,
-) -> None:
-    """Enable loading custom integrations in all HA tests."""
-    del enable_custom_integrations
 
 
 @pytest.fixture

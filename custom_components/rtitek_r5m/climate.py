@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, ClassVar
 
 from homeassistant.components.climate import (
+    ATTR_HVAC_MODE,
     ClimateEntity,
     ClimateEntityDescription,
     ClimateEntityFeature,
@@ -50,7 +51,7 @@ class R5mClimate(R5mEntity, ClimateEntity):
     """Representation of an R5M electric floor-heating thermostat."""
 
     _attr_name = None
-    _attr_temperature_unit = UnitOfTemperature.CELSIUS
+    _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_hvac_modes: ClassVar[list[HVACMode]] = [
         HVACMode.OFF,
         HVACMode.HEAT,
@@ -102,12 +103,12 @@ class R5mClimate(R5mEntity, ClimateEntity):
         return self.coordinator.device.temperature_step
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
         """Return the measured floor temperature."""
         return self.coordinator.device.thermostat.floor_temperature
 
     @property
-    def target_temperature(self) -> float | None:
+    def native_target_temperature(self) -> float | None:
         """Return the configured target temperature."""
         return self.coordinator.device.thermostat.target_temperature
 
@@ -136,36 +137,22 @@ class R5mClimate(R5mEntity, ClimateEntity):
             return HVACAction.HEATING
         return HVACAction.IDLE
 
-    async def async_set_hvac_mode(self, hvac_mode: HVACMode) -> None:
-        """Set power state and manual/auto operating mode."""
-        if hvac_mode not in self._attr_hvac_modes:
+    def _validate_hvac_mode(self, hvac_mode: HVACMode | str) -> HVACMode:
+        """Validate ``hvac_mode`` against supported modes and return its enum."""
+        try:
+            mode = HVACMode(hvac_mode)
+        except ValueError:
+            mode = None
+        if mode is None or mode not in self._attr_hvac_modes:
             raise ServiceValidationError(
                 translation_domain=DOMAIN,
                 translation_key="invalid_hvac_mode",
                 translation_placeholders={"hvac_mode": str(hvac_mode)},
             )
-        thermostat = self.coordinator.device.thermostat
-        if hvac_mode is HVACMode.OFF:
-            await self._async_write(thermostat.write("power", False))
-            return
+        return mode
 
-        self._last_active_mode = hvac_mode
-        target_op = (
-            OperatingMode.AUTO if hvac_mode is HVACMode.AUTO else OperatingMode.MANUAL
-        )
-
-        async def _apply() -> None:
-            if thermostat.operating_mode is not target_op:
-                await thermostat.write("operating_mode", target_op)
-            if not thermostat.power:
-                await thermostat.write("power", True)
-
-        await self._async_write(_apply())
-
-    async def async_set_temperature(self, **kwargs: Any) -> None:
-        """Write a new target temperature snapped to the device's step."""
-        if (temperature := kwargs.get(ATTR_TEMPERATURE)) is None:
-            return
+    def _snap_temperature(self, temperature: float) -> float:
+        """Snap ``temperature`` to the device's step and validate bounds."""
         step = self.target_temperature_step
         snapped = round(round(float(temperature) / step) * step, 1)
         if not self.min_temp <= snapped <= self.max_temp:
@@ -178,9 +165,53 @@ class R5mClimate(R5mEntity, ClimateEntity):
                     "max_temp": str(self.max_temp),
                 },
             )
-        await self._async_write(
-            self.coordinator.device.thermostat.write("target_temperature", snapped)
+        return snapped
+
+    async def _async_apply_hvac_mode(self, hvac_mode: HVACMode) -> None:
+        """Write power and operating-mode registers for ``hvac_mode``."""
+        thermostat = self.coordinator.device.thermostat
+        if hvac_mode is HVACMode.OFF:
+            await thermostat.write("power", False)
+            return
+
+        self._last_active_mode = hvac_mode
+        target_op = (
+            OperatingMode.AUTO if hvac_mode is HVACMode.AUTO else OperatingMode.MANUAL
         )
+        if thermostat.operating_mode is not target_op:
+            await thermostat.write("operating_mode", target_op)
+        if not thermostat.power:
+            await thermostat.write("power", True)
+
+    async def async_set_hvac_mode(self, hvac_mode: HVACMode) -> None:
+        """Set power state and manual/auto operating mode."""
+        mode = self._validate_hvac_mode(hvac_mode)
+        await self._async_write(self._async_apply_hvac_mode(mode))
+
+    async def async_set_temperature(self, **kwargs: Any) -> None:
+        """Write a new target temperature snapped to the device's step."""
+        mode = (
+            self._validate_hvac_mode(raw_mode)
+            if (raw_mode := kwargs.get(ATTR_HVAC_MODE)) is not None
+            else None
+        )
+        snapped = (
+            self._snap_temperature(temperature)
+            if (temperature := kwargs.get(ATTR_TEMPERATURE)) is not None
+            else None
+        )
+        if snapped is None and mode is None:
+            return
+
+        async def _apply() -> None:
+            if mode is not None:
+                await self._async_apply_hvac_mode(mode)
+            if snapped is not None:
+                await self.coordinator.device.thermostat.write(
+                    "target_temperature", snapped
+                )
+
+        await self._async_write(_apply())
 
     async def async_turn_on(self) -> None:
         """Turn the thermostat on, restoring the last active mode."""
