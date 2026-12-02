@@ -1,0 +1,30 @@
+name: Bug report
+description: Report a bug in the Rti-Tek R5M Home Assistant integration
+labels: ["bug"]
+body:
+  - type: input
+    id: model
+    attributes:
+      label: Rti-Tek R5M model / firmware
+      description: Device model and firmware version (if known)
+    validations:
+      required: true
+  - type: input
+    id: transport
+    attributes:
+      label: Connection type
+      description: e.g. RTU over TCP (Elfin/USR) or USB RS-485
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the issue and steps to reproduce.
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics download
+      description: Attach or paste the JSON from Settings -> Devices & Services -> Rti-Tek R5M -> Download diagnostics.

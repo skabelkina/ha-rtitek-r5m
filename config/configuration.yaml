@@ -1,0 +1,7 @@
+# Example configuration.yaml for local Rti-Tek R5M integration development
+default_config:
+
+logger:
+  default: info
+  logs:
+    custom_components.rtitek_r5m: debug

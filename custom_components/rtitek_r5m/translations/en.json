@@ -1,0 +1,127 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connection Type",
+        "description": "Choose how your Rti-Tek R5M thermostat is connected.",
+        "menu_options": {
+          "rtu_over_tcp": "Modbus RTU over TCP (serial bridge)",
+          "serial": "Serial port (Modbus RTU)"
+        }
+      },
+      "rtu_over_tcp": {
+        "title": "Modbus RTU over TCP",
+        "description": "Enter the thermostat name and connection details for your serial-to-Ethernet bridge.",
+        "data": {
+          "name": "Name",
+          "host": "Host",
+          "port": "Port",
+          "unit_id": "Unit ID"
+        },
+        "data_description": {
+          "name": "Display name for this Rti-Tek R5M thermostat in Home Assistant.",
+          "host": "IP address or hostname of the serial-to-Ethernet bridge.",
+          "port": "TCP port exposed by the serial bridge (commonly 4002 or 8899).",
+          "unit_id": "Modbus RTU station address configured on the thermostat (1–247, default 1)."
+        }
+      },
+      "serial": {
+        "title": "Serial Port (Modbus RTU)",
+        "description": "Enter the thermostat name and local RS-485 serial port settings.",
+        "data": {
+          "name": "Name",
+          "device": "Serial port",
+          "baudrate": "Baud rate",
+          "unit_id": "Unit ID"
+        },
+        "data_description": {
+          "name": "Display name for this Rti-Tek R5M thermostat in Home Assistant.",
+          "device": "Local RS-485 serial port (for example /dev/serial/by-id/... or /dev/ttyUSB0). Use Modbus RTU over TCP for serial-to-Ethernet bridges.",
+          "baudrate": "Serial baud rate (R5M default is 9600).",
+          "unit_id": "Modbus RTU station address configured on the thermostat (1–247, default 1)."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Failed to connect to the R5M thermostat: {error}",
+      "invalid_device": "Enter a valid serial port path (e.g. /dev/ttyUSB0).",
+      "invalid_host": "Enter a valid hostname or IP address.",
+      "invalid_name": "Device name cannot be blank.",
+      "unknown": "Unexpected error occurred while connecting to the R5M thermostat."
+    },
+    "abort": {
+      "already_configured": "This Rti-Tek R5M thermostat is already configured.",
+      "reconfigure_successful": "Connection settings were updated."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "heating": {
+        "name": "Heating"
+      },
+      "built_in_sensor_error": {
+        "name": "Built-in sensor fault"
+      },
+      "floor_sensor_error": {
+        "name": "Floor sensor fault"
+      }
+    },
+    "button": {
+      "sync_time": {
+        "name": "Sync time"
+      }
+    },
+    "select": {
+      "lock_status": {
+        "name": "Keypad lock",
+        "state": {
+          "unlocked": "Unlocked",
+          "locked": "Locked",
+          "remotely_locked": "Remotely locked"
+        }
+      },
+      "weekly_program_mode": {
+        "name": "Weekly schedule mode",
+        "state": {
+          "5_2": "5+2 days",
+          "6_1": "6+1 days",
+          "7_0": "7 days"
+        }
+      }
+    },
+    "sensor": {
+      "floor_temperature": {
+        "name": "Floor temperature"
+      },
+      "min_temperature": {
+        "name": "Minimum temperature"
+      },
+      "max_temperature": {
+        "name": "Maximum temperature"
+      },
+      "frost_protection_temperature": {
+        "name": "Frost protection temperature"
+      }
+    }
+  },
+  "exceptions": {
+    "connection_conflict": {
+      "message": "Cannot share Modbus connection because another integration uses different link settings: {error}"
+    },
+    "modbus_error": {
+      "message": "Failed to communicate with the R5M thermostat over Modbus."
+    },
+    "invalid_hvac_mode": {
+      "message": "Unsupported HVAC mode: {hvac_mode}."
+    },
+    "invalid_option": {
+      "message": "Unsupported option: {option}."
+    },
+    "temperature_out_of_range": {
+      "message": "Target temperature {temperature} °C is outside the configured range ({min_temp}–{max_temp} °C)."
+    },
+    "write_failed": {
+      "message": "Failed to write to the R5M thermostat: {error}"
+    }
+  }
+}

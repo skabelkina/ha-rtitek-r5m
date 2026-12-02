@@ -1,0 +1,49 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "built_in_sensor_error": {
+        "default": "mdi:thermometer-alert"
+      },
+      "floor_sensor_error": {
+        "default": "mdi:thermometer-alert"
+      },
+      "heating": {
+        "default": "mdi:radiator-off",
+        "state": {
+          "on": "mdi:radiator"
+        }
+      }
+    },
+    "button": {
+      "sync_time": {
+        "default": "mdi:clock-sync"
+      }
+    },
+    "select": {
+      "lock_status": {
+        "default": "mdi:lock-open-variant",
+        "state": {
+          "locked": "mdi:lock",
+          "remotely_locked": "mdi:lock-alert"
+        }
+      },
+      "weekly_program_mode": {
+        "default": "mdi:calendar-week"
+      }
+    },
+    "sensor": {
+      "floor_temperature": {
+        "default": "mdi:heating-coil"
+      },
+      "frost_protection_temperature": {
+        "default": "mdi:snowflake-thermometer"
+      },
+      "max_temperature": {
+        "default": "mdi:thermometer-high"
+      },
+      "min_temperature": {
+        "default": "mdi:thermometer-low"
+      }
+    }
+  }
+}
